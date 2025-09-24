@@ -1,0 +1,349 @@
+<!-- GENERATED_BY: PROMPT2.0 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mouse-Tracking Smiley Face</title>
+    <style>
+        /* Reset default browser styles and set up full viewport */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            background: linear-gradient(135deg, #87CEEB, #98FB98);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            overflow: hidden; /* Prevent scrollbars from affecting calculations */
+        }
+
+        /* Main smiley face container */
+        .smiley-face {
+            width: 300px;
+            height: 300px;
+            background-color: #FFD700; /* Golden yellow */
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 4px solid #FFA500; /* Orange border for definition */
+        }
+
+        /* Left eye container */
+        .eye {
+            width: 60px;
+            height: 60px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 80px;
+            border: 2px solid #333;
+            overflow: hidden; /* Ensure pupil stays within eye bounds */
+        }
+
+        .eye.left {
+            left: 70px;
+        }
+
+        .eye.right {
+            right: 70px;
+        }
+
+        /* Pupils that will move to follow the mouse */
+        .pupil {
+            width: 20px;
+            height: 20px;
+            background-color: #000;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s ease-out; /* Smooth movement animation */
+        }
+
+        /* Smiley mouth */
+        .mouth {
+            width: 120px;
+            height: 60px;
+            border: 4px solid #333;
+            border-top: none;
+            border-radius: 0 0 120px 120px;
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Responsive design for smaller screens */
+        @media (max-width: 768px) {
+            .smiley-face {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .eye {
+                width: 50px;
+                height: 50px;
+                top: 70px;
+            }
+            
+            .eye.left {
+                left: 60px;
+            }
+            
+            .eye.right {
+                right: 60px;
+            }
+            
+            .pupil {
+                width: 16px;
+                height: 16px;
+            }
+            
+            .mouth {
+                width: 100px;
+                height: 50px;
+                bottom: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .smiley-face {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .eye {
+                width: 40px;
+                height: 40px;
+                top: 55px;
+            }
+            
+            .eye.left {
+                left: 50px;
+            }
+            
+            .eye.right {
+                right: 50px;
+            }
+            
+            .pupil {
+                width: 12px;
+                height: 12px;
+            }
+            
+            .mouth {
+                width: 80px;
+                height: 40px;
+                bottom: 40px;
+            }
+        }
+
+        /* Optional: Add a subtle animation to make the face more lively */
+        .smiley-face {
+            animation: gentle-float 6s ease-in-out infinite;
+        }
+
+        @keyframes gentle-float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main smiley face structure -->
+    <div class="smiley-face">
+        <!-- Left eye with pupil -->
+        <div class="eye left">
+            <div class="pupil" id="leftPupil"></div>
+        </div>
+        
+        <!-- Right eye with pupil -->
+        <div class="eye right">
+            <div class="pupil" id="rightPupil"></div>
+        </div>
+        
+        <!-- Smiley mouth -->
+        <div class="mouth"></div>
+    </div>
+
+    <script>
+        // Get references to the pupil elements
+        const leftPupil = document.getElementById('leftPupil');
+        const rightPupil = document.getElementById('rightPupil');
+        
+        // Get references to the eye containers for position calculations
+        const leftEye = document.querySelector('.eye.left');
+        const rightEye = document.querySelector('.eye.right');
+
+        /**
+         * Calculate the position of pupils based on mouse coordinates
+         * This function handles the geometric calculations to make eyes follow the cursor
+         * 
+         * @param {number} mouseX - Current mouse X coordinate
+         * @param {number} mouseY - Current mouse Y coordinate
+         */
+        function updatePupilPositions(mouseX, mouseY) {
+            // Calculate positions for both eyes
+            updateSinglePupil(leftEye, leftPupil, mouseX, mouseY);
+            updateSinglePupil(rightEye, rightPupil, mouseX, mouseY);
+        }
+
+        /**
+         * Update a single pupil's position based on mouse coordinates
+         * 
+         * @param {Element} eyeElement - The eye container element
+         * @param {Element} pupilElement - The pupil element to move
+         * @param {number} mouseX - Current mouse X coordinate
+         * @param {number} mouseY - Current mouse Y coordinate
+         */
+        function updateSinglePupil(eyeElement, pupilElement, mouseX, mouseY) {
+            // Get the eye's position and dimensions
+            const eyeRect = eyeElement.getBoundingClientRect();
+            const eyeCenterX = eyeRect.left + eyeRect.width / 2;
+            const eyeCenterY = eyeRect.top + eyeRect.height / 2;
+            
+            // Calculate the vector from eye center to mouse position
+            const deltaX = mouseX - eyeCenterX;
+            const deltaY = mouseY - eyeCenterY;
+            
+            // Calculate the angle from eye center to mouse (in radians)
+            const angle = Math.atan2(deltaY, deltaX);
+            
+            // Calculate the distance from eye center to mouse
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            
+            // Define the maximum distance the pupil can move from center
+            // This should be less than the eye radius to keep pupil within bounds
+            const maxPupilDistance = (eyeRect.width - pupilElement.offsetWidth) / 2 - 2;
+            
+            // Limit the pupil movement to stay within the eye
+            // If mouse is close to eye, pupil moves proportionally
+            // If mouse is far away, pupil stays at maximum distance in that direction
+            const constrainedDistance = Math.min(distance * 0.3, maxPupilDistance);
+            
+            // Calculate the final pupil position using trigonometry
+            const pupilX = Math.cos(angle) * constrainedDistance;
+            const pupilY = Math.sin(angle) * constrainedDistance;
+            
+            // Apply the calculated position to the pupil
+            // We use transform: translate to move from the default center position
+            pupilElement.style.transform = `translate(calc(-50% + ${pupilX}px), calc(-50% + ${pupilY}px))`;
+        }
+
+        /**
+         * Handle mouse movement events across the entire viewport
+         * This is the main event handler that triggers pupil updates
+         * 
+         * @param {MouseEvent} event - The mouse move event
+         */
+        function handleMouseMove(event) {
+            // Get current mouse coordinates relative to the viewport
+            const mouseX = event.clientX;
+            const mouseY = event.clientY;
+            
+            // Update both pupils based on current mouse position
+            updatePupilPositions(mouseX, mouseY);
+        }
+
+        /**
+         * Handle touch events for mobile devices
+         * This ensures the eyes follow touches on mobile screens
+         * 
+         * @param {TouchEvent} event - The touch move event
+         */
+        function handleTouchMove(event) {
+            // Prevent default touch behavior (like scrolling)
+            event.preventDefault();
+            
+            // Get the first touch point
+            if (event.touches && event.touches.length > 0) {
+                const touch = event.touches[0];
+                const mouseX = touch.clientX;
+                const mouseY = touch.clientY;
+                
+                // Update pupils based on touch position
+                updatePupilPositions(mouseX, mouseY);
+            }
+        }
+
+        /**
+         * Initialize the application when the DOM is fully loaded
+         * Sets up event listeners and initial state
+         */
+        function initializeEyeTracking() {
+            // Add mouse move event listener to the entire document
+            // This ensures eyes follow the cursor anywhere on the page
+            document.addEventListener('mousemove', handleMouseMove);
+            
+            // Add touch event listeners for mobile support
+            document.addEventListener('touchmove', handleTouchMove, { passive: false });
+            document.addEventListener('touchstart', handleTouchMove, { passive: false });
+            
+            // Handle window resize to recalculate eye positions
+            window.addEventListener('resize', function() {
+                // Small delay to ensure layout has updated after resize
+                setTimeout(() => {
+                    // Get current mouse position if available
+                    // This helps maintain eye direction after resize
+                    const rect = document.body.getBoundingClientRect();
+                    updatePupilPositions(rect.width / 2, rect.height / 2);
+                }, 100);
+            });
+            
+            // Initialize pupils to look straight ahead (center of screen)
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            updatePupilPositions(centerX, centerY);
+            
+            console.log('Eye tracking initialized successfully!');
+        }
+
+        /**
+         * Performance optimization: Throttle mouse move events
+         * This prevents excessive calculations on very fast mouse movements
+         * 
+         * @param {Function} func - Function to throttle
+         * @param {number} limit - Minimum time between function calls (ms)
+         */
+        function throttle(func, limit) {
+            let inThrottle;
+            return function() {
+                const args = arguments;
+                const context = this;
+                if (!inThrottle) {
+                    func.apply(context, args);
+                    inThrottle = true;
+                    setTimeout(() => inThrottle = false, limit);
+                }
+            }
+        }
+
+        // Apply throttling to the mouse move handler for better performance
+        const throttledMouseMove = throttle(handleMouseMove, 16); // ~60fps
+
+        // Start the application when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Replace the regular mouse move handler with the throttled version
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mousemove', throttledMouseMove);
+            
+            // Initialize the eye tracking system
+            initializeEyeTracking();
+        });
+
+        // Additional error handling for edge cases
+        window.addEventListener('error', function(e) {
+            console.error('An error occurred:', e.error);
+            // Attempt to reinitialize if there's an error
+            setTimeout(initializeEyeTracking, 1000);
+        });
+    </script>
+</body>
+</html>
